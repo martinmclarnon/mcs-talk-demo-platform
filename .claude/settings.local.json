@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(wc -l /c/Users/martin.mclarnon/src/mcs-talk-demo-platform/.claude/worktrees/loving-curie/src/*/*/src/main/resources/application.properties)"
+    ]
+  }
+}
