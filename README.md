@@ -1,6 +1,6 @@
 # Demo e-commerce Platform
 
-This project demonstrates a simple bookstore using Kotlin, Spring Boot, and JPA. 
+This project demonstrates a simple bookstore using Kotlin, Spring Boot, and JPA.
 
 ## Table of Contents
 - [Getting Started](#getting-started)
@@ -48,118 +48,105 @@ You can build individual projects and install dependencies with:
 
 ### API Overview
 
-```bash
-GET /v1/vqjc110wa0tel38k75lw
-```
+**GET /v1/blogs** *(planned — see ADR-0002 for current dev path)*
 
-This API endpoint returns a paginated list of blogs.
+Returns a paginated list of blogs.
 
 Parameters:
-size (optional): Number of blog entries to return (default is 10).
-page (optional): Page number to return (default is 0).
+- `size` (optional): Number of blog entries to return (default is 10).
+- `page` (optional): Page number to return (default is 0).
 
 Response:
-HTTP Status: 200 OK
-Response Body: JSON object containing the list of blog posts.
-
 ```json
 {
   "code": 200,
   "status": "OK",
   "data": [
     {
-      "id": "12345",
+      "id": "a1b2c3d4-...",
       "post": "Sample blog post content"
     }
   ]
 }
 ```
 
-```bash
-GET /v1/q91ts0d5hix47glh552o
-```
+**GET /v1/books** *(planned — see ADR-0002 for current dev path)*
 
-This API endpoint returns a paginated list of books.
+Returns a paginated list of books.
 
 Parameters:
-size (optional): Number of books to return (default is 10).
-page (optional): Page number to return (default is 0).
+- `size` (optional): Number of books to return (default is 10).
+- `page` (optional): Page number to return (default is 0).
 
 Response:
-HTTP Status: 200 OK
-Response Body: JSON object containing the list of books.
-
 ```json
 {
   "code": 200,
   "status": "OK",
-  "data": [    
+  "data": [
     {
-        "id": "{{$randomUUID}}",
-        "title": "Sample book title",
-        "isbn": "Sample book isbn",
-        "author": "Sample book author",
-        "publisher": "Sample book publisher",
-        "publishedDate": "Sample book published date",
-        "numberOfPages": 100,
-        "languageWrittenIn": "The language the Sample book is written in",
-        "review": "Sample book review"
+      "id": "a1b2c3d4-...",
+      "title": "The Great Gatsby",
+      "isbn": "978-0-7432-7356-5",
+      "author": "F. Scott Fitzgerald",
+      "publisher": "Scribner",
+      "publishedDate": "1925-04-10",
+      "numberOfPages": 180,
+      "languageWrittenIn": "English",
+      "review": "A classic of American literature."
     }
   ]
 }
 ```
 
-```bash
-POST /v1/x1wwg6t2hdc5ukvejdf5
-```
+**POST /v1/orders** *(planned — see ADR-0002 for current dev path)*
 
-This API endpoint accepts a request payload.
+Accepts an order request payload. The payload is published to a Kafka topic and the create-order-audit service writes it to MongoDB.
 
 Request:
-
 ```json
 {
-  "bookId": "{{$randomUUID}}",
-  "userId": "{{$randomUUID}}",
-  "quantity" : "{{$randomInt}}",
-  "orderDate" : "{{$randomDatePast}}"
+  "bookId": "a1b2c3d4-e5f6-...",
+  "userId": "b2c3d4e5-f6a7-...",
+  "quantity": 2,
+  "orderDate": "2024-10-22"
 }
 ```
 
-This payload will be added to a Kafka queue and the create-order-audit application will write to a collection in a MongoDB
-
 ### Tiltfile Setup
 
-To run local Kubernetes cluster in Docker:
+To run a local Kubernetes cluster in Docker:
+
+**macOS:**
 ```bash
-$ brew install kind
+brew install kind
+brew install tilt
 ```
 
-To define your dev environment as code:
-```bash
-$ brew install tilt
-```
-#### Local CICD
-
-Run the following commands:
-```bash
-$ kind create cluster --name mcs-talk-demo-platform
+**Windows (Chocolatey):**
+```powershell
+choco install kind
+choco install tilt
 ```
 
-At the root of the Tiltfile. The argument --stream will output logs
+**Linux / manual install:**
+- kind: https://kind.sigs.k8s.io/docs/user/quick-start/#installation
+- Tilt: https://docs.tilt.dev/install.html
+
+#### Local CI/CD
+
 ```bash
-$ tilt up --stream
+kind create cluster --name mcs-talk-demo-platform
 ```
-To view Tilt dashboard, navigate to;
+
+At the root of the Tiltfile. The `--stream` argument outputs logs:
 ```bash
+tilt up --stream
+```
+
+To view the Tilt dashboard:
+```
 http://localhost:10350
-```
-```shell
-$ curl http://localhost:8082/n86e5252c4bve2egkraw/v1/q91ts0d5hix47glh552o
-```
-
-```shell
-$ curl http://localhost:8081/q824phylj42i77kdpvrq/v1/vqjc110wa0tel38k75lw
 ```
 
 ### Testing
@@ -167,19 +154,15 @@ $ curl http://localhost:8081/q824phylj42i77kdpvrq/v1/vqjc110wa0tel38k75lw
 The projects are configured for behaviour-driven development (BDD) using Cucumber and unit testing with JUnit. Mocking is handled by Mockito.
 
 #### Running Unit Tests
-To run the unit tests, use the following command:
-
 ```bash
-$ ./gradlew test
+./gradlew test
 ```
 
 #### Running BDD Tests
-To execute the Cucumber tests, use:
-
 ```bash
-$ ./gradlew execute-bdd-tests
+./gradlew execute-bdd-tests
 ```
-This will run all feature files located in src/test/resources/features.
+This will run all feature files located in `src/test/resources/features`.
 
 Tilt will manage the tests being run via the Dockerfiles.
 

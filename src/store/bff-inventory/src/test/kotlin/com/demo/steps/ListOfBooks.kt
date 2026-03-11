@@ -7,54 +7,50 @@ import io.cucumber.java.en.Given
 import io.cucumber.java.en.Then
 import io.cucumber.java.en.When
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.mockito.Mockito
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration
-import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
-import org.springframework.boot.test.context.SpringBootTest
+import org.mockito.kotlin.any
+import org.mockito.kotlin.whenever
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.mock.mockito.MockBean
+import org.springframework.boot.test.web.client.TestRestTemplate
+import org.springframework.http.ResponseEntity
 import java.time.Instant
 import java.util.Date
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@EnableAutoConfiguration(exclude = [DataSourceAutoConfiguration::class])
 class ListOfBooks {
 
-    private val bookService = Mockito.mock(BookService::class.java)
-    private lateinit var response: List<BookResponse>
-    private var statusCode: Int = 0
-    private var status: String = ""
+    @MockBean
+    lateinit var bookService: BookService
+
+    @Autowired
+    lateinit var restTemplate: TestRestTemplate
+
+    private lateinit var response: ResponseEntity<String>
 
     @Given("the book service returns a list of books")
-    fun gievnAService() {
-        val mockResponse = listOf(
-            BookResponse(
-            "1",
-            "Title 1",
-            "ISBN 1",
-            "Author 1",
-            "Publisher 1",
-            Date.from(Instant.now()),
-            100,
-            "English",
-            "Review 1"
+    fun givenAService() {
+        val mockBook = BookResponse(
+            "1", "Title 1", "ISBN 1", "Author 1", "Publisher 1",
+            Date.from(Instant.now()), 100, "English", "Review 1"
         )
-        )
-        Mockito.`when`(bookService.list(ListBookRequest(0, 10))).thenReturn(mockResponse)
+        whenever(bookService.list(any<ListBookRequest>())).thenReturn(listOf(mockBook))
     }
 
     @When("the client requests to list books with size {int} and page {int}")
     fun whenARequestIsMade(size: Int, page: Int) {
-        response = bookService.list(ListBookRequest(page, size))
-        statusCode = 200
-        status = "OK"
+        response = restTemplate.getForEntity(
+            "/v1/q91ts0d5hix47glh552o?size=$size&page=$page",
+            String::class.java
+        )
     }
 
     @Then("the response code should be {int}")
     fun verifyResponseCode(code: Int) {
-        assertEquals(code, statusCode)
+        assertEquals(code, response.statusCode.value())
     }
 
     @Then("the response status should be {string}")
-    fun verifyResponseStatus(status: String) {
-        assertEquals(status, this.status)
+    fun verifyResponseStatus(expectedStatus: String) {
+        val body = com.fasterxml.jackson.databind.ObjectMapper().readTree(response.body)
+        assertEquals(expectedStatus, body["status"].asText())
     }
 }

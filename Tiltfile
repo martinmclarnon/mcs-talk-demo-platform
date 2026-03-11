@@ -166,7 +166,7 @@ def pgadmin_service():
     # Assign port
     k8s_resource('demo-pgadmin',
                  port_forwards=['8090:80'],
-                 resource_deps=['demo-frontend'],
+                 resource_deps=['demo-store-frontend'],
                  labels="utility")
 
 # Function to build and deploy: producer service

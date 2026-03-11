@@ -28,6 +28,8 @@ dependencies {
 	runtimeOnly("org.postgresql:postgresql")
 	testImplementation("org.springframework.boot:spring-boot-starter-test")
 	testImplementation("io.cucumber:cucumber-java:7.11.1")
+	testImplementation("io.cucumber:cucumber-spring:7.11.1")
+	testImplementation("org.mockito.kotlin:mockito-kotlin:5.0.0")
 	testImplementation("org.junit.jupiter:junit-jupiter-engine:5.9.2")
 	testImplementation("io.kotlintest:kotlintest-runner-junit5:3.4.2")
 	testImplementation("org.mockito:mockito-core:5.5.0")

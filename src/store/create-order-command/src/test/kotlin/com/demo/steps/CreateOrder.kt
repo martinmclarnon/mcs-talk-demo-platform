@@ -6,63 +6,56 @@ import com.demo.service.CreateOrderProducerService
 import io.cucumber.java.en.Given
 import io.cucumber.java.en.Then
 import io.cucumber.java.en.When
-import org.mockito.kotlin.mock
-import org.mockito.kotlin.whenever
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration
-import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
-import org.springframework.boot.test.context.SpringBootTest
-import org.springframework.stereotype.Component
+import org.mockito.kotlin.any
+import org.mockito.kotlin.whenever
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.mock.mockito.MockBean
+import org.springframework.boot.test.web.client.TestRestTemplate
+import org.springframework.http.HttpEntity
+import org.springframework.http.HttpHeaders
+import org.springframework.http.MediaType
+import org.springframework.http.ResponseEntity
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@EnableAutoConfiguration(exclude = [DataSourceAutoConfiguration::class])
-@Component
 class CreateOrder {
 
-    private val createOrderProducerService: CreateOrderProducerService = mock()
+    @MockBean
+    lateinit var createOrderProducerService: CreateOrderProducerService
 
-    private lateinit var webResponse: WebResponse
-    private var statusCode: Int = 0
-    private var status: String = ""
+    @Autowired
+    lateinit var restTemplate: TestRestTemplate
+
+    private lateinit var response: ResponseEntity<String>
 
     @Given("a valid order payload")
     fun givenValidOrderPayload() {
-        val createOrderRequest = CreateOrderRequest(
-            bookId = "1",
-            userId = "123",
-            quantity = "1",
-            orderDate = "2015-12-11T20:28:30.45+01:00 or 2015-12-11T19:28:30.45Z"
-        )
-
-        val mockResponse = WebResponse(
-            orderId = "O-123",
-            status = "SUCCESS"
-        )
-
-        whenever(createOrderProducerService.sendCreateOrderEvent(createOrderRequest)).thenReturn(mockResponse)
+        whenever(createOrderProducerService.sendCreateOrderEvent(any()))
+            .thenReturn(WebResponse(orderId = "O-123", status = "SUCCESS"))
     }
 
     @When("the client sends a POST request to create the order")
     fun whenARequestIsMade() {
-        val createOrderRequest = CreateOrderRequest(
+        val payload = CreateOrderRequest(
             bookId = "1",
             userId = "123",
-            quantity = "1",
-            orderDate = "2015-12-11T20:28:30.45+01:00 or 2015-12-11T19:28:30.45Z"
+            quantity = 1,
+            orderDate = "2015-12-11"
         )
-
-        webResponse = createOrderProducerService.sendCreateOrderEvent(createOrderRequest)
-        statusCode = 200
-        status = "OK"
+        val headers = HttpHeaders().apply { contentType = MediaType.APPLICATION_JSON }
+        response = restTemplate.postForEntity(
+            "/v1/x1wwg6t2hdc5ukvejdf5",
+            HttpEntity(payload, headers),
+            String::class.java
+        )
     }
 
     @Then("the response code should be {int}")
     fun verifyResponseCode(code: Int) {
-        assertEquals(code, statusCode)
+        assertEquals(code, response.statusCode.value())
     }
 
     @Then("the response status should be {string}")
     fun verifyResponseStatus(status: String) {
-        assertEquals(status, this.status)
+        assertEquals("OK", response.statusCode.reasonPhrase)
     }
 }

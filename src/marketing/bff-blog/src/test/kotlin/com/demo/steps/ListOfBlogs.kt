@@ -7,40 +7,45 @@ import io.cucumber.java.en.Given
 import io.cucumber.java.en.Then
 import io.cucumber.java.en.When
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.mockito.Mockito
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration
-import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
-import org.springframework.boot.test.context.SpringBootTest
+import org.mockito.kotlin.any
+import org.mockito.kotlin.whenever
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.mock.mockito.MockBean
+import org.springframework.boot.test.web.client.TestRestTemplate
+import org.springframework.http.ResponseEntity
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@EnableAutoConfiguration(exclude = [DataSourceAutoConfiguration::class])
 class ListOfBlogs {
 
-    private val blogService = Mockito.mock(BlogService::class.java)
-    private lateinit var response: List<BlogResponse>
-    private var statusCode: Int = 0
-    private var status: String = ""
+    @MockBean
+    lateinit var blogService: BlogService
+
+    @Autowired
+    lateinit var restTemplate: TestRestTemplate
+
+    private lateinit var response: ResponseEntity<String>
 
     @Given("the blog service returns a list of blogs")
     fun givenAService() {
-        val mockResponse = listOf(BlogResponse("1", "Post 1"))
-        Mockito.`when`(blogService.list(ListBlogRequest(0, 10))).thenReturn(mockResponse)
+        whenever(blogService.list(any<ListBlogRequest>()))
+            .thenReturn(listOf(BlogResponse("1", "Post 1")))
     }
 
     @When("the client requests to list blogs with size {int} and page {int}")
     fun whenARequestIsMade(size: Int, page: Int) {
-        response = blogService.list(ListBlogRequest(page, size))
-        statusCode = 200
-        status = "OK"
+        response = restTemplate.getForEntity(
+            "/v1/vqjc110wa0tel38k75lw?size=$size&page=$page",
+            String::class.java
+        )
     }
 
     @Then("the response code should be {int}")
     fun thenVerifyResponseCode(code: Int) {
-        assertEquals(code, statusCode)
+        assertEquals(code, response.statusCode.value())
     }
 
     @Then("the response status should be {string}")
-    fun thenVerifyResponseStatus(status: String) {
-        assertEquals(status, this.status)
+    fun thenVerifyResponseStatus(expectedStatus: String) {
+        val body = com.fasterxml.jackson.databind.ObjectMapper().readTree(response.body)
+        assertEquals(expectedStatus, body["status"].asText())
     }
 }

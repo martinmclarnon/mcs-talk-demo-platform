@@ -7,17 +7,10 @@ import org.springframework.context.annotation.Configuration
 import org.springframework.kafka.core.DefaultKafkaProducerFactory
 import org.springframework.kafka.core.KafkaTemplate
 
-
 @Configuration
-class KafkaConsumerConfig (
-    @Value("\${kafka.order.bootstrap-servers}") servers: String
-){
-
-    private var servers: String = ""
-
-    init {
-        this.servers = servers
-    }
+class KafkaProducerConfig(
+    @Value("\${kafka.order.bootstrap-servers}") private val servers: String
+) {
 
     @Bean
     fun <K, V> createOrderProducerFactory(): DefaultKafkaProducerFactory<K, V> {
@@ -25,7 +18,7 @@ class KafkaConsumerConfig (
         config[ProducerConfig.BOOTSTRAP_SERVERS_CONFIG] = servers
         config[ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG] = "org.apache.kafka.common.serialization.StringSerializer"
         config[ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG] = "org.springframework.kafka.support.serializer.JsonSerializer"
-        return DefaultKafkaProducerFactory<K, V>(config)
+        return DefaultKafkaProducerFactory(config)
     }
 
     @Bean
